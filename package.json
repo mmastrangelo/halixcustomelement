@@ -1,6 +1,6 @@
 {
   "name": "@halix/customelement-sdk",
-  "version": "1.0.40",
+  "version": "1.0.41",
   "description": "Halix Platform custom element SDK",
   "main": "./lib/cjs/index.js",
   "module": "./lib/esm/index.js",
