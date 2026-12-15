@@ -83,6 +83,7 @@ The `CustomElementContext` interface provides access to the Halix platform state
   - `userProxy`: User proxy information
 - **`serviceAddress`**: Halix service endpoint
 - **`authTokenRetriever`**: Function to get authentication tokens. On a public page with no signed-in user it returns no token.
+- **`calendarSubscriptions.subscribe(feedId, recordKey)`**: Optional host capability that issues a personal calendar subscription for a saved record and returns `Promise<CalendarSubscriptionLinks>` with typed `httpsUrl` and `webcalUrl` strings.
 - **`commerce`**: `{ payableElementIds }`, the data elements whose objects can be added to the shopping cart. It is filled in after the element mounts and stays empty for an anonymous shopper.
 - **`guestCartHandle`**: `{ cartKey, cartToken }` of an anonymous shopper's guest cart, or undefined. The host can create the guest cart after the element mounts, so read it when needed.
 - **`ensureGuestCartHandle()`**: creates the anonymous shopper's guest cart on a public page, or returns the one the page holds. `initializeContext` passes it to the action SDK, whose `addToCart` calls it when the shopper has neither a session nor a guest cart. It rejects when a user is signed in or the page is not public.
@@ -90,6 +91,25 @@ The `CustomElementContext` interface provides access to the Halix platform state
 ### Commerce
 
 `initializeContext` passes the context's guest cart handle to the action SDK beside the token retriever, and the SDK reads it on every cart call. The same `hx.addToCart`, `hx.getCart` and `hx.openCart(this.context.navigate)` calls then work for a signed-in user and for a guest on a public page; see the Commerce section of the `@halix/action-sdk` README. A guest can buy only objects whose `guestPurchaseAllowed` is true.
+
+### Calendar subscriptions
+
+The host authenticates the request and checks access to the registered feed and saved record.
+Check that the capability is available before calling it:
+
+```ts
+const subscriptions = context.calendarSubscriptions;
+if (!subscriptions) {
+  throw new Error('Calendar subscriptions are unavailable in this host.');
+}
+
+const { httpsUrl, webcalUrl } = await subscriptions.subscribe(feedId, savedRecordKey);
+```
+
+Use `httpsUrl` for copying into a calendar application's subscription dialog and `webcalUrl`
+for launching a calendar app. These are private subscription links; keep them in the dialog's
+memory and do not log or persist them. `CalendarSubscriptionLinks` is exported from
+`@halix/customelement-sdk` for consumers that need to name the response type.
 
 ### HalixLitElement
 
