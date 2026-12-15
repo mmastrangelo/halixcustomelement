@@ -177,11 +177,35 @@ export interface GuestCartHandle {
 }
 
 /**
+ * CalendarSubscriptionLinks contains the private URLs for one personal calendar subscription.
+ * These URLs carry the subscriber's credential and must not be logged or persisted by the element.
+ */
+export interface CalendarSubscriptionLinks {
+    /** HTTPS feed URL for copying into a calendar application's subscription dialog. */
+    httpsUrl: string;
+    /** Calendar-app launch URL for the same subscription. */
+    webcalUrl: string;
+}
+
+/**
 * CustomElementContext is an interface defining the properties of the custom element context, which represents
 * the state of the application front-end. A CustomElementContext is provided as property bound to Lit elements
 * that back custom page elements.
 */
 export interface CustomElementContext {
+    /**
+     * Calendar subscriptions provided by the authenticated host, when supported.
+     * Check for this capability before use because older hosts may not provide it.
+     */
+    calendarSubscriptions?: {
+        /**
+         * Issues a personal subscription after the host checks the signed-in user's access.
+         * @param feedId - Logical ID of a registered feed in the current solution and sandbox.
+         * @param recordKey - Key of the saved record whose schedule the user wants to follow.
+         * @returns Private subscription URLs. Rejects when access is denied or the feed is unavailable.
+         */
+        subscribe(feedId: string, recordKey: string): Promise<CalendarSubscriptionLinks>;
+    };
     /**
      * Payable element discovery for the current session, when the host provides it.
      */
